@@ -1,5 +1,9 @@
 # Ecosystem
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 | Package | Relation |
 |---------|----------|
 | **thalamic-relay** (this) | Telemetry + SNN step + UDP/Prometheus CLI |

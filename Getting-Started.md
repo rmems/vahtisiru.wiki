@@ -1,5 +1,9 @@
 # Getting Started
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 ## Prerequisites
 
 - Rust 2024 edition toolchain (README notes ≥ 1.85; `Cargo.toml` sets `rust-version = "1.97"`)

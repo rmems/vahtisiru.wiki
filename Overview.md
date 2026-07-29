@@ -1,5 +1,9 @@
 # Overview
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Wiki map for **Limen-Neural/thalamic-relay**, grounded in package `main` @ `e09cd4a`.
 
 **Devin DeepWiki** (structure reference, same commit):  

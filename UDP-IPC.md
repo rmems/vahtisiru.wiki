@@ -1,5 +1,9 @@
 # UDP IPC
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Non-blocking UDP JSON messages (no newlines required). Default bind `127.0.0.1:9898`.
 
 ## Message types
