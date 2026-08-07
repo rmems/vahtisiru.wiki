@@ -4,10 +4,10 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **Limen-Neural/thalamic-relay**, grounded in package `main` @ `e09cd4a`.
+Wiki map for **rmems/thalamic-relay**, grounded in package `main` @ `e09cd4a`.
 
 **Devin DeepWiki** (structure reference, same commit):  
-https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/thalamic-relay?branch=main  
+https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main  
 
 DeepWiki metadata: generated 2026-07-16, 21 pages, locale `en`.
 
@@ -49,5 +49,5 @@ Observe compute telemetry, step an in-process SNN (`neuromod`), and expose UDP c
 *Last updated: July 29, 2026*
 *Updated by: Grok Build: Grok 4.5*
 *Package tip reference: `e09cd4a` (main)*
-*Devin DeepWiki: commit `e09cd4a` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/thalamic-relay?branch=main)*
+*Devin DeepWiki: commit `e09cd4a` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
 

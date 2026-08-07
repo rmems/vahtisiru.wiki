@@ -46,5 +46,5 @@ http://<metrics-ip>:9000/metrics
 *Last updated: July 29, 2026*
 *Updated by: Grok Build: Grok 4.5*
 *Package tip reference: `e09cd4a` (main)*
-*Devin DeepWiki: commit `e09cd4a` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/thalamic-relay?branch=main)*
+*Devin DeepWiki: commit `e09cd4a` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
 
