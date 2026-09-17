@@ -4,7 +4,7 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-**Module:** `src/cpu.rs`
+**Module:** `src/cpu.rs` (`init_telemetry`, `RelayMetrics`, metrics collector)
 
 ## Init
 
@@ -17,17 +17,35 @@
 
 ```rust
 pub struct RelayMetrics {
-    pub spike_count: usize,
-    pub stimulus_latency_ms: f64,
-    pub telemetry_freshness_s: f64,
-    pub dopamine: f32,
-    pub cortisol: f32,
-    pub acetylcholine: f32,
-    pub stimuli_applied_count: u64,
+    pub telemetry_acquired_at: Option<UnixMillis>,
+    pub telemetry_received_instant: Option<Instant>,
+    pub safety_state: SafetyState,
+    pub policy_state: SafetyState,
+    pub brake_engaged: bool,
+    pub hysteresis_ok_count: u32,
+    pub shutdown_reason: Option<&'static str>,
+    pub shutdown_unresolved_brake: bool,
+    pub shutdown_unresolved_actuator: bool,
 }
 ```
 
-`run_metrics_collector` background task reads the `Arc<Mutex<RelayMetrics>>` and updates gauges/counters.
+A background collector reads the `Arc<Mutex<RelayMetrics>>` and updates
+gauges/counters. Safety/brake gauges are exposed via a private supervisor
+exporter (`metrics-exporter-prometheus` private API — no longer through the
+crate's old public `MetricsRecorder` surface).
+
+## Gauges / counters
+
+- `safety_brake_engaged` — last successful brake still claimed
+- `safety_hysteresis_ok_count` — Ok streak while braked
+- `safety_state` / `policy_state` — current policy vs actuator-observed state
+- `shutdown_total{reason}` / `shutdown_unresolved_brake` /
+  `shutdown_unresolved_actuator` / `shutdown_brake_left_engaged` — last
+  shutdown classification
+- transition and actuator-failure counters (per GH#42/GH#51 safety contract)
+
+Relay/hardware state is observable from Thalamic (dashboard, Prometheus
+safety gauges). Neural-runtime state is Brainstem's and is not queried here.
 
 ## Endpoint
 
@@ -39,12 +57,12 @@ http://<metrics-ip>:9000/metrics
 
 - [CLI and Configuration](CLI-and-Configuration)
 - [Architecture](Architecture)
+- [Safety](Safety)
 
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `e09cd4a` (main)*
-*Devin DeepWiki: commit `e09cd4a` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
-
+*Last updated: September 16, 2026*
+*Updated by: KAI (wiki refresh)*
+*Package tip reference: `94dbd2e` (main)*
+*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*

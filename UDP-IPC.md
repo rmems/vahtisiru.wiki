@@ -4,52 +4,66 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Non-blocking UDP JSON messages (no newlines required). Default bind `127.0.0.1:9898`.
+Thalamic **publishes** sensory data; it does not listen. The old **control**
+surface (`Stimuli` / `LearningReward` / `GetNeuroState` JSON at
+`127.0.0.1:9898`) was retired when in-process SNN execution was removed
+(RM-1143 / GH#39). There is still **no control/query IPC**: the relay does not
+bind a listen port, does not accept reward signals, and does not expose neural
+state.
 
-## Message types
+## Sensory publish: `corpus-ipc` `IpcMessage::Stimuli`
 
-### `Stimuli`
-
-Drive the network input vector (clamped / truncated to `num_channels`).
-
-```json
-{"type":"Stimuli","values":[0.5, -0.2, 0.0, 1.0]}
-```
-
-- Values beyond channel count are truncated.  
-- Applied before the next `network.step`.
-
-### `LearningReward`
-
-Apply neuromodulator deltas (negative deltas ignored for dopamine/cortisol paths — see tests).
+One datagram = one JSON `IpcMessage` value, serde externally tagged. The
+supervisor binds an ephemeral local socket and `sendto`s one datagram per
+frame to the destination (default `127.0.0.1:9900`, `--ipc-endpoint` /
+`THALAMIC_IPC_ENDPOINT`); `--ipc-disabled` turns it off entirely (safety
+still evaluates).
 
 ```json
-{"type":"LearningReward","dopamine_delta":0.3,"cortisol_delta":0.2}
+{"Stimuli":{"session_id":"thalamic-relay","batch_id":1,"timestamp":1700000000000000000,"values":[0.65,0.5714286,0.6,0.0],"valid_mask":[true,true,true,true]}}
 ```
 
-### `GetNeuroState`
+- `timestamp`: unix nanoseconds (`observed_at` unix-ms × 1e6).
+- `batch_id`: increments per successful enqueue; `session_id` defaults to
+  `thalamic-relay` (`--ipc-session-id`), empty omits it. A restart is a new
+  `session_id` with `batch_id` reset to 0.
+- `valid_mask[i] == false` means channel *i* has no valid reading this tick;
+  the corresponding `values[i]` is the corpus-ipc placeholder `0.0` and is
+  **not** a real zero.
 
-Request a JSON snapshot of neuromodulator levels and spike count (response sent to the requester).
+### Channel order (GH#41 runtime-input inventory)
 
-```json
-{"type":"GetNeuroState"}
-```
+| Index | Signal | Normalized when `Valid` |
+|-------|--------|-------------------------|
+| 0 | `gpu_temp_c` | linear 0…100 °C → `[0, 1]` |
+| 1 | `power_w` | linear 0…350 W → `[0, 1]` |
+| 2 | `gpu_clock_mhz` | linear 0…2500 MHz → `[0, 1]` |
+| 3 | `mem_util_pct` | linear 0…100 % → `[0, 1]` |
 
-## Behavior notes
+Metadata carries `acquisition_source` (`nvml`, `software_fallback`, or
+`nvml_unavailable`), cadence, per-channel validity, and stale thresholds.
+Hardware-policy thresholds (85 °C / 350 W) are **not** part of this schema.
 
-- Invalid / empty JSON does not panic (ignored).  
-- Empty receive queue → no-op for that tick.  
-- Handled in `process_udp_messages` on the main loop path.
+## Off the safety path
 
-## Related tests
+`CorpusIpcPublisher` runs detached from the supervisor loop. Send failures,
+disconnects, slow consumers, and Brainstem absence **cannot stall**
+`SafetyMachine::evaluate` — `AbsentPublisher` / `IsolatedPublishQueue`
+absorb the failure. Brainstem has no authority over Thalamic hard-safety
+policy: there is no IPC command that can inhibit the brake.
 
-`src/main.rs` tests: stimuli clamp/truncate, reward deltas, GetNeuroState fields, invalid JSON, empty queue.
+Normative contract: [`docs/ipc.md`](https://github.com/rmems/thalamic-relay/blob/main/docs/ipc.md).
+
+## Related
+
+- [GPU Telemetry](GPU-Telemetry)
+- [Safety](Safety)
+- [CLI and Configuration](CLI-and-Configuration)
 
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `e09cd4a` (main)*
-*Devin DeepWiki: commit `e09cd4a` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
-
+*Last updated: September 16, 2026*
+*Updated by: KAI (wiki refresh)*
+*Package tip reference: `94dbd2e` (main)*
+*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*

@@ -6,23 +6,23 @@
 
 | Term | Meaning here |
 |------|----------------|
-| **thalamic-relay** | This CLI crate — telemetry + SNN step + IPC |
-| **HardwareBridge** | GPU telemetry + safety + power-limit brake |
-| **GpuTelemetry** | Sensor snapshot (temps, power, clocks, …) |
-| **SafetyStatus** | Ok / Warn / Critical |
-| **Emergency brake** | Cut GPU power limit (e.g. 50%) via nvidia-smi |
-| **neuromod** | External SNN / neuromodulator engine |
-| **Stimuli** | UDP message driving input channels |
-| **LearningReward** | UDP dopamine/cortisol deltas |
-| **GetNeuroState** | UDP query for modulator/spike snapshot |
+| **thalamic-relay** | This crate — sensory + deterministic hardware-safety relay |
+| **HardwareBridge** | GPU acquisition (`src/gpu.rs`); privileged `NvmlActuator` brake |
+| **TelemetrySample** | Typed reading: signal, value, observed_at, source, validity, unit |
+| **SafetyMachine** | Pure safety policy state machine (`src/safety.rs`) — no side effects |
+| **SafetyActuator** | Trait for brake apply/release; failures typed `ActuatorError` |
+| **Emergency brake** | Cut GPU power limit (e.g. 50%) via `nvidia-smi -pl` |
+| **Fail closed** | Missing/stale/invalid telemetry → brake applies; shutdown never dispatches a power-limit restore |
+| **SampleClock** | Monotonic clock stamping `session_id` / `batch_id` (`src/time.rs`) |
+| **`IpcMessage::Stimuli`** | Canonical `corpus-ipc` sensory datagram published to Brainstem |
+| **brainstem-daemon** | SNN tick, neuromodulation, neural state, reward/plasticity |
 | **Lockfile** | `/tmp/thalamic_relay.lock` single-instance guard |
-| **Software-only** | Forced or fallback simulated telemetry path |
+| **Software-only** | `--force-software-only` simulated telemetry (`TelemetrySource::SoftwareFallback`); never drives thresholds |
 
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `e09cd4a` (main)*
-*Devin DeepWiki: commit `e09cd4a` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
-
+*Last updated: September 16, 2026*
+*Updated by: KAI (wiki refresh)*
+*Package tip reference: `94dbd2e` (main)*
+*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
