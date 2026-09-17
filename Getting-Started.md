@@ -47,7 +47,7 @@ THALAMIC_METRICS_IP=0.0.0.0 THALAMIC_IPC_DISABLED=true \
 
 ---
 
-*Last updated: September 16, 2026*
+*Last updated: September 17, 2026*
 *Updated by: KAI (wiki refresh)*
 *Package tip reference: `94dbd2e` (main)*
 *Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
