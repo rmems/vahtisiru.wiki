@@ -1,8 +1,6 @@
 # Prometheus and Logging
 
-![Wiki hero](assets/hero-16x9.jpg)
-
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+![Banner](images/banner.jpg)
 
 **Module:** `src/cpu.rs` (`init_telemetry`, `RelayMetrics`, metrics collector)
 
@@ -15,37 +13,30 @@
 
 ## Shared state
 
-```rust
-pub struct RelayMetrics {
-    pub telemetry_acquired_at: Option<UnixMillis>,
-    pub telemetry_received_instant: Option<Instant>,
-    pub safety_state: SafetyState,
-    pub policy_state: SafetyState,
-    pub brake_engaged: bool,
-    pub hysteresis_ok_count: u32,
-    pub shutdown_reason: Option<&'static str>,
-    pub shutdown_unresolved_brake: bool,
-    pub shutdown_unresolved_actuator: bool,
-}
-```
+`RelayMetrics` holds last telemetry receive Instant, safety/policy state, brake
+engagement, hysteresis Ok count, and shutdown classification fields. A
+background collector reads `Arc<Mutex<RelayMetrics>>` and updates gauges/counters.
 
-A background collector reads the `Arc<Mutex<RelayMetrics>>` and updates
-gauges/counters. Safety/brake gauges are exposed via a private supervisor
-exporter (`metrics-exporter-prometheus` private API — no longer through the
-crate's old public `MetricsRecorder` surface).
-
-## Gauges / counters
+## Safety / shutdown gauges
 
 - `safety_brake_engaged` — last successful brake still claimed
 - `safety_hysteresis_ok_count` — Ok streak while braked
 - `safety_state` / `policy_state` — current policy vs actuator-observed state
+- `telemetry_freshness_s` — scrape-time freshness from receive Instant
 - `shutdown_total{reason}` / `shutdown_unresolved_brake` /
-  `shutdown_unresolved_actuator` / `shutdown_brake_left_engaged` — last
-  shutdown classification
-- transition and actuator-failure counters (per GH#42/GH#51 safety contract)
+  `shutdown_unresolved_actuator` / `shutdown_brake_left_engaged`
+- transition and actuator-failure counters (GH#42 / GH#51)
 
-Relay/hardware state is observable from Thalamic (dashboard, Prometheus
-safety gauges). Neural-runtime state is Brainstem's and is not queried here.
+## Sensory-queue metrics (RM-1329)
+
+- `sensory_queue_depth`
+- `sensory_queue_capacity`
+- `sensory_queue_enqueued_total`
+- `sensory_queue_dropped_total{reason}` (closed label set)
+- `sensory_queue_full_policy{policy}`
+
+Relay/hardware state is observable from Vahtisiru. Neural-runtime state is
+Brainstem's and is not queried here.
 
 ## Endpoint
 
@@ -56,13 +47,11 @@ http://<metrics-ip>:9000/metrics
 ## Related
 
 - [CLI and Configuration](CLI-and-Configuration)
+- [UDP IPC](UDP-IPC)
 - [Architecture](Architecture)
 - [Safety](Safety)
 
-
 ---
 
-*Last updated: September 17, 2026*
-*Updated by: KAI (wiki refresh)*
-*Package tip reference: `94dbd2e` (main)*
-*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
+*Last updated: 2026-10-14*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*

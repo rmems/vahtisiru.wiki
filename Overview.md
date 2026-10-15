@@ -1,31 +1,44 @@
 # Overview
 
-![Wiki hero](assets/hero-16x9.jpg)
+![Banner](images/banner.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+Wiki map for **rmems/vahtisiru** (formerly `thalamic-relay`), grounded in package `main` @ `479f57d` (version **0.2.0**).
 
-Wiki map for **rmems/thalamic-relay**, grounded in package `main` @ `94dbd2e` (2026-09-16).
+**Devin DeepWiki** (cross-check only; code wins):  
+https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/vahtisiru?branch=main
 
-**Devin DeepWiki** (structure reference, same commit):  
-https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main  
+> DeepWiki still also indexes the old name `rmems/thalamic-relay` and `Limen-Neural/thalamic-relay`. Prefer `rmems/vahtisiru`.
 
 ## One-line mission
 
 Observe hardware telemetry, publish validated sensory mappings for Brainstem as `corpus-ipc`, and enforce a fail-closed GPU safety brake — a **sensory + hardware-safety relay**, not an SNN runtime.
 
+## Rename (RM-1902 / #77)
+
+| Old | New |
+|-----|-----|
+| Crate / binary `thalamic-relay` | `vahtisiru` |
+| Env prefix `THALAMIC_*` | `VAHTISIRU_*` |
+| Lock `/tmp/thalamic_relay.lock` | `/tmp/vahtisiru.lock` (legacy path still checked) |
+| Module path `thalamic_relay::` | `vahtisiru::` |
+| Repo `rmems/thalamic-relay` | `rmems/vahtisiru` |
+
 ## Architecture change (since August 2026)
 
-Thalamic **no longer runs an in-process spiking neural network**. The `neuromod::SpikingNetwork` / `NeuroModulators` path and the UDP control surface that existed to drive it (`Stimuli` / `LearningReward` / `GetNeuroState` at `127.0.0.1:9898`, plus `--udp-addr`/`--num-channels`/`--num-lif`/`--num-izh`) were removed. Neural execution lives in `brainstem-daemon`. Thalamic publishes *to* Brainstem (`IpcMessage::Stimuli`, default `127.0.0.1:9900`) but never listens — there is no control/query IPC.
+Vahtisiru **no longer runs an in-process spiking neural network**. The `neuromod::SpikingNetwork` path and the UDP control surface (`Stimuli` / `LearningReward` / `GetNeuroState` at `127.0.0.1:9898`) were removed. Neural execution lives in `brainstem-daemon`. Vahtisiru publishes *to* Brainstem (`IpcMessage::Stimuli`, default `127.0.0.1:9900`) but never listens.
 
 ## DeepWiki → GitHub page map
 
 | DeepWiki theme | GitHub wiki |
 |----------------|-------------|
-| Overview / purpose | Home, Overview, Getting Started |
-| Core architecture / loop / sensory IPC | Architecture, UDP IPC, SNN Integration (retired) |
-| Hardware / GPU / CPU telemetry | GPU Telemetry, Prometheus and Logging |
-| Observability / safety | Safety, Prometheus and Logging |
-| CI / tests / license / glossary | CI, Testing, Glossary |
+| Overview / crate layout | Home, Overview, Getting Started |
+| Telemetry pipeline / CSV | GPU Telemetry, Telemetry CSV |
+| Safety subsystem | Safety |
+| Supervisor / metrics | Architecture, Prometheus and Logging |
+| Sensory publishing | UDP IPC |
+| telemetry-csv companion | Telemetry CSV |
+| Testing / CI / release | Testing, CI and Quality |
+| Glossary | Glossary |
 
 ## Page map
 
@@ -33,22 +46,20 @@ Thalamic **no longer runs an in-process spiking neural network**. The `neuromod:
 |------|---------|
 | [Home](Home) | Intro |
 | [Getting Started](Getting-Started) | Install / run |
-| [Architecture](Architecture) | Main loop |
+| [Architecture](Architecture) | Main loop + Mermaid |
 | [CLI and Configuration](CLI-and-Configuration) | Flags |
-| [UDP IPC](UDP-IPC) | corpus-ipc sensory contract |
+| [UDP IPC](UDP-IPC) | corpus-ipc + bounded queue |
 | [GPU Telemetry](GPU-Telemetry) | Typed telemetry contract |
-| [Safety](Safety) | Failure domain, states, brakes |
+| [Telemetry CSV](Telemetry-CSV) | Standalone validator crate/CLI |
+| [Safety](Safety) | Device-aware policy, states, brakes |
 | [SNN Integration](SNN-Integration) | Retired — brainstem-daemon |
 | [Prometheus and Logging](Prometheus-and-Logging) | Metrics |
 | [Testing](Testing) | GPU-less tests |
-| [CI and Quality](CI-and-Quality) | MSRV + crates.io qualification |
+| [CI and Quality](CI-and-Quality) | MSRV + crates.io + GPU smoke + Linear |
 | [Ecosystem](Ecosystem) | Boundaries |
 | [Glossary](Glossary) | Terms |
 
-
 ---
 
-*Last updated: September 17, 2026*
-*Updated by: KAI (wiki refresh)*
-*Package tip reference: `94dbd2e` (main)*
-*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
+*Last updated: 2026-10-14*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*

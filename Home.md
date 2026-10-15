@@ -1,30 +1,37 @@
-# thalamic-relay
+# vahtisiru
 
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)
+![Banner](images/banner.jpg)
 
-![Wiki hero](assets/hero-16x9.jpg)
+[![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/vahtisiru?branch=main)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+**Sensory + deterministic hardware-safety relay:** hardware telemetry in → validated `corpus-ipc` sensory publish + fail-closed GPU safety brake → Prometheus.
 
-**Sensory + deterministic hardware-safety relay: hardware telemetry in → validated `corpus-ipc` sensory publish + fail-closed GPU safety brake → Prometheus.**
+| | |
+|--|--|
+| **Version** | 0.2.0 (`Cargo.toml`; prepared, not yet published to crates.io) |
+| **Tip (main)** | `479f57d` |
+| **MSRV** | 1.98.1 (`package.rust-version`; edition 2024 is separate) |
+| **License** | MIT OR Apache-2.0 |
+| **Repo** | https://github.com/rmems/vahtisiru |
+| **Live wiki** | https://github.com/rmems/vahtisiru/wiki |
+| **Formerly** | `thalamic-relay` (renamed RM-1902 / [#77](https://github.com/rmems/vahtisiru/pull/77)) |
 
-**Version:** 0.1.0 ([GitHub release v0.1.0](https://github.com/rmems/thalamic-relay/releases), 2026-08-05) | **MSRV:** 1.98.1 (single-sourced: `package.rust-version` is authoritative; edition 2024 is separate) | **License:** MIT OR Apache-2.0
+Vahtisiru observes GPU/CPU hardware telemetry and publishes validated, normalized sensory mappings as canonical `corpus-ipc` `IpcMessage::Stimuli` UDP datagrams for Brainstem. It enforces a **fail-closed hardware safety brake** (NVML/`nvidia-smi` power-limit actuation, scoped to a startup-resolved GPU UUID) as an isolated failure domain — safety never waits on IPC, and Brainstem cannot override the brake. **No in-process SNN execution** (neural execution lives in `brainstem-daemon`); the old `127.0.0.1:9898` UDP control surface is retired.
 
-Thalamic observes GPU/CPU hardware telemetry and publishes validated, normalized sensory mappings as canonical `corpus-ipc` `IpcMessage::Stimuli` UDP datagrams for Brainstem. It enforces a **fail-closed hardware safety brake** (NVML/`nvidia-smi` power-limit actuation) as an isolated failure domain — safety never waits on IPC, and Brainstem cannot override the brake. **No in-process SNN execution** (neural execution lives in `brainstem-daemon`); the old `127.0.0.1:9898` UDP control surface (`Stimuli`/`LearningReward`/`GetNeuroState`) is retired.
-
-> **Not on crates.io** (as of 2026-09-16): CI qualifies crates.io packaging (`cargo package --locked`, `cargo publish --dry-run --locked`) but real `cargo publish` is manual and has not happened. Install from source.
+> **Not on crates.io** (as of tip `479f57d`): CI qualifies crates.io packaging (`cargo package --locked`, `cargo publish --dry-run --locked`) but real `cargo publish` is manual. First intended publish version is **0.2.0**. Install from source.
 
 ## Features
 
 | Area | Capability |
 |------|------------|
-| GPU telemetry | NVML / nvidia-smi → typed `TelemetrySample` contract (validity, freshness, provenance) |
-| Safety | Pure `SafetyMachine` policy + `SafetyActuator` trait; thermal 85°C / power 350W critical; fail-closed SIGINT/SIGTERM shutdown; leftover-brake restart |
-| Sensory IPC | `corpus-ipc` 0.1.0 `StimulusBatch` / `IpcMessage::Stimuli`, fire-and-forget UDP (default `127.0.0.1:9900`), off the safety path |
-| Time | Monotonic `SampleClock`: `session_id` per restart, strictly increasing `batch_id`; `timestamp_origin` / `source_time_status` |
-| Metrics | Prometheus `:9000/metrics` — safety/brake/transition/actuator-failure + shutdown counters |
-| Library | Purpose-based public surface: `thalamic_relay::{telemetry, safety, publish}` (`#![deny(missing_docs)]`) |
-| Process | Single-instance lockfile `/tmp/thalamic_relay.lock` |
+| GPU telemetry | NVML → typed `TelemetrySample` (validity, freshness, provenance); UUID-scoped device targeting |
+| Safety | Pure `SafetyMachine` + `SafetyActuator`; device-aware power limits (85%/100% of NVML default, or operator overrides); thermal defaults 75/85 °C; fail-closed SIGINT/SIGTERM; leftover-brake restart |
+| Sensory IPC | `corpus-ipc` 0.1.0 `StimulusBatch` / `IpcMessage::Stimuli`, fire-and-forget UDP (default `127.0.0.1:9900`), bounded queue with drop metrics |
+| Time | Monotonic `SampleClock`: `session_id` per restart, strictly increasing `batch_id`; freshness vs safety cadence |
+| Metrics | Prometheus `:9000/metrics` — safety/brake/transition/actuator-failure + sensory-queue depth/capacity/drops |
+| CSV validator | Workspace crate `vahtisiru-telemetry-csv` + CLI (RM-1905 / [#83](https://github.com/rmems/vahtisiru/pull/83)) |
+| Library | `vahtisiru::{telemetry, safety, publish, telemetry_csv, time, shutdown}` (`#![deny(missing_docs)]`) |
+| Process | Lockfile `/tmp/vahtisiru.lock` (refuses start if legacy `/tmp/thalamic_relay.lock` is live) |
 
 ## Start Here
 
@@ -32,15 +39,16 @@ Thalamic observes GPU/CPU hardware telemetry and publishes validated, normalized
 |------|-------------|
 | [Overview](Overview) | Mission + DeepWiki map |
 | [Getting Started](Getting-Started) | Build, run, config |
-| [Architecture](Architecture) | Loop and modules |
-| [UDP IPC](UDP-IPC) | corpus-ipc sensory contract |
-| [CLI and Configuration](CLI-and-Configuration) | Flags / env |
-| [GPU Telemetry](GPU-Telemetry) | TelemetrySample contract |
-| [Safety](Safety) | States, brake, fail-closed shutdown |
-| [SNN Integration](SNN-Integration) | Retired — now brainstem-daemon |
-| [Prometheus and Logging](Prometheus-and-Logging) | Observability |
-| [Testing](Testing) | GPU-less integration harness |
-| [CI and Quality](CI-and-Quality) | GHA: exact MSRV + crates.io qualification |
+| [Architecture](Architecture) | Loop, modules, Mermaid |
+| [UDP IPC](UDP-IPC) | corpus-ipc sensory contract + queue |
+| [CLI and Configuration](CLI-and-Configuration) | Flags / env (`VAHTISIRU_*`) |
+| [GPU Telemetry](GPU-Telemetry) | TelemetrySample + CSV contract |
+| [Telemetry CSV](Telemetry-CSV) | Standalone `vahtisiru-telemetry-csv` crate/CLI |
+| [Safety](Safety) | States, device-aware policy, brake, fail-closed |
+| [SNN Integration](SNN-Integration) | Retired — brainstem-daemon |
+| [Prometheus and Logging](Prometheus-and-Logging) | Observability + queue metrics |
+| [Testing](Testing) | GPU-less harness |
+| [CI and Quality](CI-and-Quality) | GHA: MSRV, crates.io qual, GPU smoke, Linear release |
 | [Ecosystem](Ecosystem) | Sibling crates |
 | [Glossary](Glossary) | Terms |
 
@@ -48,17 +56,19 @@ Thalamic observes GPU/CPU hardware telemetry and publishes validated, normalized
 
 ```bash
 cargo build --release
-cargo run --bin thalamic-relay
+cargo run --bin vahtisiru
 # software-only:
-cargo run --bin thalamic-relay -- --force-software-only
+cargo run --bin vahtisiru -- --force-software-only
 # disable sensory publish (safety still evaluates):
-cargo run --bin thalamic-relay -- --ipc-disabled
+cargo run --bin vahtisiru -- --ipc-disabled
+# validate a telemetry CSV before corinth ingest:
+cargo run -p vahtisiru-telemetry-csv -- samples.csv
 ```
 
 Sensory publish (default `127.0.0.1:9900`) — one JSON datagram per frame:
 
 ```json
-{"Stimuli":{"session_id":"thalamic-relay","batch_id":1,"timestamp":1700000000000000000,"values":[0.65,0.571,0.6,0.0],"valid_mask":[true,true,true,true]}}
+{"Stimuli":{"session_id":"…","batch_id":1,"timestamp":1700000000000000000,"values":[0.65,0.571,0.6,0.0],"valid_mask":[true,true,true,true]}}
 ```
 
 Metrics: `http://127.0.0.1:9000/metrics`
@@ -67,10 +77,7 @@ Metrics: `http://127.0.0.1:9000/metrics`
 
 Dual-licensed under MIT or Apache-2.0 at your option.
 
-
 ---
 
-*Last updated: September 17, 2026*
-*Updated by: KAI (wiki refresh)*
-*Package tip reference: `94dbd2e` (main)*
-*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
+*Last updated: 2026-10-14*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*

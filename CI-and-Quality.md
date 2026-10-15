@@ -1,28 +1,35 @@
 # CI and Quality
 
-![Wiki hero](assets/hero-16x9.jpg)
+![Banner](images/banner.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+Workflows under `.github/workflows/`.
 
-Workflow: `.github/workflows/ci.yml` — three jobs, no external quality
-vendors (no Qodana, no DeepSource).
-
-## Jobs
+## `ci.yml` — every main/PR run
 
 | Job | Purpose |
 |-----|---------|
 | **Build & Test** | Install declared MSRV, verify `rustc` matches `package.rust-version`, `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test --all-features`, `cargo build --release` |
-| **Exact MSRV** | Install the exact pinned toolchain and run the test suite on it |
-| **crates.io qualification** | Read package metadata, verify `rust-toolchain.toml` channel matches `package.rust-version`, `cargo package --locked`, reject path dependencies in the packaged manifest, smoke-test the packaged source outside the repo, `cargo publish --dry-run --locked` |
+| **Exact MSRV** | Exact pinned toolchain test suite |
+| **crates.io qualification** | Metadata + `rust-toolchain.toml` match, `cargo package --locked`, reject path deps in packed manifest, smoke-test packed source outside the repo, `cargo publish --dry-run --locked` |
+
+## `gpu-hardware-smoke.yml` — trusted GPU lane
+
+- **Manual** `workflow_dispatch` only (not for public PRs)
+- Runs on self-hosted `[self-hosted, linux, x64, gpu, nvidia]`
+- Read-only NVML identity, telemetry, and power-limit validation (`--gpu-hardware-smoke`)
+- Does **not** change the GPU power limit
+- See [`docs/gpu-hardware-validation.md`](https://github.com/rmems/vahtisiru/blob/main/docs/gpu-hardware-validation.md)
+
+## `linear-release.yml` — Linear release reporting
+
+- Triggers on `release` / `workflow_dispatch` for the **v0.2.0** tag path
+- Syncs commits/issues to Linear via `linear/linear-release-action`
+- Completes the Linear release on GitHub release events
 
 ## MSRV policy (single-sourced)
 
-- `package.rust-version = "1.98.1"` in `Cargo.toml` is the single source of
-  truth. CI reads it dynamically; `rust-toolchain.toml` pins channel
-  `1.98.1`.
-- Rust **edition 2024** and toolchain **1.98.1** are separate facts: the
-  edition is the language generation, `rust-version` is the minimum
-  supported compiler. Wiki/release notes must not conflate them.
+- `package.rust-version = "1.98.1"` is authoritative; `rust-toolchain.toml` pins channel `1.98.1`
+- Rust **edition 2024** and toolchain **1.98.1** are separate facts
 
 ## Local gate (matches CI)
 
@@ -30,20 +37,17 @@ vendors (no Qodana, no DeepSource).
 cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-features
+cargo test -p vahtisiru-telemetry-csv
 cargo build --release
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
 cargo package --locked
 cargo publish --dry-run --locked
 ```
 
-The crates.io qualification job proves the crate *packages* cleanly, but
-real `cargo publish` is a manual maintainer step and the crate is **not on
-crates.io** (verified 2026-09-16).
-
+Real `cargo publish` is a manual maintainer step. First intended crates.io
+version is **0.2.0** (prepared, not yet published as of tip `479f57d`).
 
 ---
 
-*Last updated: September 17, 2026*
-*Updated by: KAI (wiki refresh)*
-*Package tip reference: `94dbd2e` (main)*
-*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
+*Last updated: 2026-10-14*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*

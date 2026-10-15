@@ -1,63 +1,70 @@
 # GPU Telemetry
 
-![Wiki hero](assets/hero-16x9.jpg)
+![Banner](images/banner.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
-**Modules:** `src/gpu.rs` (`HardwareBridge`, `NvmlActuator`), `src/telemetry.rs` (typed contract)
+**Modules:** `src/gpu.rs` (`HardwareBridge`, `NvmlActuator`), `src/telemetry.rs` (typed contract), `src/time.rs` (`SampleClock`)
 
 ## Typed `TelemetrySample` contract (GH#41)
 
-The old numeric `GpuTelemetry` fields are gone. Every reading is a
-`TelemetrySample<T>`:
+Every reading is a `TelemetrySample<T>`:
 
 | Field | Meaning |
 |-------|---------|
-| `signal` | Which inventory signal this sample belongs to (`SignalId`) |
-| `value` | Engineering-unit value. **`None` for missing and non-finite readings** — never a silent `0.0`/`NaN` |
+| `signal` | Inventory signal (`SignalId`) |
+| `value` | Engineering-unit value. **`None` for missing and non-finite** — never silent `0.0`/`NaN` |
 | `observed_at` | Acquisition timestamp (unix ms) |
-| `source` | Provenance of the acquisition path (`TelemetrySource`) |
-| `validity` | Validity after range/freshness checks (`SampleValidity`) |
+| `source` | Provenance (`TelemetrySource`) |
+| `validity` | After range/freshness checks (`SampleValidity`) |
 | `unit` | Engineering unit of `value` |
 
-**Sources:** `nvml` (real), `nvml_unavailable` (NVML/driver failure — **fail closed**, not simulated), `software_fallback` (only via `--force-software-only`; simulated numbers never drive thresholds).
+**Sources:** `nvml` (real), `nvml_unavailable` (driver failure — **fail closed**), `software_fallback` (only via `--force-software-only`; simulated numbers never drive thresholds).
 
-**Validity:** non-finite values become `value: None` + `Invalid`; out-of-range values keep the raw number marked `Invalid`; missing stays `None`. Freshness (`telemetry_freshness_s`) uses receive-time `Instant`, not source wall time.
-
-## Timestamp provenance (`SampleClock`, `src/time.rs`, RM-1335)
+## Timestamp provenance (`SampleClock`, RM-1335 / GH#69)
 
 Process-local clock stamps every emitted frame: stable `session_id` (new on
-restart), strictly increasing `batch_id` (corpus-ipc `StimulusBatch` field
-names). Source wall time is preserved separately from receive/emit time
-(`timestamp_origin` / `source_time_status`). Duplicate, backward, missing, and
-very large source timestamps do not regress the sample sequence. CSV/replay
-rows share the same clock as live collectors.
+restart), strictly increasing `batch_id`. Source wall time is preserved
+separately (`timestamp_origin` / `source_time_status`). Freshness
+(`telemetry_freshness_s`) uses receive-time `Instant`, not source wall time.
 
-## Hardware-telemetry CSV contract (`src/telemetry_csv.rs`, RM-629)
+Safety-channel stale thresholds are `2 × 10 × acquisition_cadence_ms` (two
+supervisor evaluation periods). Mapping re-evaluates held frames from receive
+time and never upgrades an initial Missing/Invalid/Stale sample. The
+`corpus-ipc` `timestamp` is emission wall time in Unix-epoch nanoseconds.
 
-One-way copy of the frozen five-column header, hosted so producers can validate
-before corinth ingest: `timestamp_ms,gpu_temp_c,gpu_power_w,cpu_tctl_c,cpu_package_power_w`.
-Schema frozen — `header mismatch` fails closed; short / non-numeric / non-finite
-rows are skipped; replay wraps and rewrites `timestamp_ms` to `tick + 1`. No
-dependency in either direction; corinth's env-truth surface is not copied.
-[`docs/telemetry_csv.md`](https://github.com/rmems/thalamic-relay/blob/main/docs/telemetry_csv.md).
+## UUID-scoped acquisition (GH#70)
+
+Telemetry reads and power-limit queries are pinned to the GPU UUID bound at
+startup (NVML index 0). Device re-enumeration cannot redirect sampling or a
+brake. See [Safety](Safety).
+
+## Hardware-telemetry CSV contract (RM-629)
+
+Frozen five-column header (also exposed via the standalone
+[`vahtisiru-telemetry-csv`](Telemetry-CSV) crate):
+
+```text
+timestamp_ms,gpu_temp_c,gpu_power_w,cpu_tctl_c,cpu_package_power_w
+```
+
+`header mismatch` fails closed; short / non-numeric / non-finite rows are
+skipped; replay wraps and rewrites `timestamp_ms` to `tick + 1`. Hosted in
+`vahtisiru::telemetry_csv` and `docs/telemetry_csv.md`. No Cargo dependency on
+corinth-canal in either direction.
 
 ## Read path
 
-1. Unless `--force-software-only`, try real sensors (`nvidia-smi` / NVML path).  
+1. Unless `--force-software-only`, try real sensors (NVML path, UUID-scoped).  
 2. NVML/driver failure → `TelemetrySource::NvmlUnavailable` (fail closed).  
 3. `--force-software-only` → simulated values, tagged `SoftwareFallback`.
 
 ## Related
 
-- [Safety](Safety) — thresholds on the same telemetry contract  
+- [Safety](Safety)
+- [Telemetry CSV](Telemetry-CSV)
 - [Architecture](Architecture)
 - [UDP IPC](UDP-IPC)
 
-
 ---
 
-*Last updated: September 17, 2026*
-*Updated by: KAI (wiki refresh)*
-*Package tip reference: `94dbd2e` (main)*
-*Devin DeepWiki: commit `94dbd2e` · [thalamic-relay](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/thalamic-relay?branch=main)*
+*Last updated: 2026-10-14*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*
