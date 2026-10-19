@@ -24,6 +24,10 @@ tested **without a GPU, without subprocesses, and without an event loop**:
 - Device-aware policy: `SafetyPolicyConfig::resolve` against device defaults
   and operator overrides
 - Companion crate: `telemetry-csv/tests/{cli,parity}.rs`
+- Shared conformance fixtures: `tests/telemetry_csv_conformance.rs` runs every
+  file in `tests/fixtures/telemetry_csv/` through the public
+  `vahtisiru::telemetry_csv` API (RM-1904 / [#82](https://github.com/rmems/vahtisiru/pull/82));
+  see [Telemetry CSV](Telemetry-CSV#conformance-fixtures)
 
 ## Coverage themes
 
@@ -38,6 +42,7 @@ tested **without a GPU, without subprocesses, and without an event loop**:
 | Shutdown + leftover-brake restart | `shutdown` |
 | Publish isolation + queue retention | `publish` |
 | Library consumer API | `tests/library_surface.rs` |
+| Frozen CSV contract fixtures | `tests/telemetry_csv_conformance.rs` + `tests/fixtures/telemetry_csv/` |
 | FakeActuator brake intent | `tests/` |
 
 No external GPU required for the default unit suite. Trusted GPU hardware
@@ -45,5 +50,5 @@ validation is a separate maintainer-dispatched workflow (see [CI and Quality](CI
 
 ---
 
-*Last updated: 2026-10-14*
-*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*
+*Last updated: 2026-10-19*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `4feb196`*

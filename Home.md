@@ -9,7 +9,7 @@
 | | |
 |--|--|
 | **Version** | 0.2.0 (`Cargo.toml`; prepared, not yet published to crates.io) |
-| **Tip (main)** | `479f57d` |
+| **Tip (main)** | `4feb196` |
 | **MSRV** | 1.98.1 (`package.rust-version`; edition 2024 is separate) |
 | **License** | MIT OR Apache-2.0 |
 | **Repo** | https://github.com/rmems/vahtisiru |
@@ -18,7 +18,7 @@
 
 Vahtisiru observes GPU/CPU hardware telemetry and publishes validated, normalized sensory mappings as canonical `corpus-ipc` `IpcMessage::Stimuli` UDP datagrams for Brainstem. It enforces a **fail-closed hardware safety brake** (NVML/`nvidia-smi` power-limit actuation, scoped to a startup-resolved GPU UUID) as an isolated failure domain — safety never waits on IPC, and Brainstem cannot override the brake. **No in-process SNN execution** (neural execution lives in `brainstem-daemon`); the old `127.0.0.1:9898` UDP control surface is retired.
 
-> **Not on crates.io** (as of tip `479f57d`): CI qualifies crates.io packaging (`cargo package --locked`, `cargo publish --dry-run --locked`) but real `cargo publish` is manual. First intended publish version is **0.2.0**. Install from source.
+> **Not on crates.io** (as of tip `4feb196`): CI qualifies crates.io packaging (`cargo package --locked`, `cargo publish --dry-run --locked`) but real `cargo publish` is manual. First intended publish version is **0.2.0**. Install from source.
 
 ## Features
 
@@ -79,5 +79,5 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: 2026-10-14*
-*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*
+*Last updated: 2026-10-19*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `4feb196`*
