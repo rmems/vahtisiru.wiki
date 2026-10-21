@@ -10,6 +10,7 @@
 
 1. Global `tracing` subscriber (default max level INFO)  
 2. Prometheus HTTP listener via `PrometheusBuilder` on `metrics_addr` (host from CLI; **port 9000**)  
+3. Pre-registers sensory-queue metrics and every `safety_trips_total{reason}` series at 0  
 
 ## Shared state
 
@@ -25,7 +26,8 @@ background collector reads `Arc<Mutex<RelayMetrics>>` and updates gauges/counter
 - `telemetry_freshness_s` — scrape-time freshness from receive Instant
 - `shutdown_total{reason}` / `shutdown_unresolved_brake` /
   `shutdown_unresolved_actuator` / `shutdown_brake_left_engaged`
-- transition and actuator-failure counters (GH#42 / GH#51)
+- `safety_transitions_total` / `safety_actuator_failures_total` counters (GH#42 / GH#51)
+- `safety_trips_total{reason}` — one per fail-closed trip episode, labelled with the closed `SafetyReason` set; `register_safety_trip_series()` pre-registers every reason at 0 during `init_telemetry` so "never tripped" is distinguishable from "missing" ([#85](https://github.com/rmems/vahtisiru/pull/85), `15a3bc6`; see [Safety](Safety#trip-events-and-reason-codes))
 
 ## Sensory-queue metrics (RM-1329)
 
@@ -53,5 +55,5 @@ http://<metrics-ip>:9000/metrics
 
 ---
 
-*Last updated: 2026-10-14*
-*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*
+*Last updated: 2026-10-21*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `15a3bc6`*

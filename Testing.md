@@ -32,6 +32,7 @@ tested **without a GPU, without subprocesses, and without an event loop**:
   worker, a slow sensory consumer, and `--force-software-only` with a leftover
   real brake. The tick sleep and signal `select!` in `daemon::run` are the
   only loop parts not covered in-process
+- Safety independence ([#85](https://github.com/rmems/vahtisiru/pull/85), `15a3bc6`): `cargo test --test safety_independence` proves the snapshot sequence is identical when a shadow/learned advisor is absent, panics, returns NaN/inf garbage, or recommends the opposite action; statically checks that `src/safety*.rs` does not reference `corpus_ipc`, `publish`, `gpu`, `daemon`, NVML, tokio, or Brainstem; and covers exact threshold, freshness, and hysteresis boundaries plus trip events. Supervisor tests add a spawned-apply episode, a gate-busy-then-dropped apply, and a panicking publisher on a publish-only tick
 - Companion crate: `telemetry-csv/tests/{cli,parity}.rs`
 - Shared conformance fixtures: `tests/telemetry_csv_conformance.rs` runs every
   file in `tests/fixtures/telemetry_csv/` through the public
@@ -45,6 +46,8 @@ tested **without a GPU, without subprocesses, and without an event loop**:
 | CLI parse / env | `daemon` unit tests |
 | Supervisor step / fault injection | `supervisor` (`cargo test --lib supervisor`) |
 | SafetyMachine states / hysteresis / worst-fault-wins | `safety` |
+| Learned-component independence, boundaries, trip events | `tests/safety_independence.rs` |
+| `safety_trips_total{reason}` export | `cpu` |
 | Device-aware power resolve | `safety/policy` |
 | TelemetrySample validity / freshness / provenance | `telemetry` |
 | CSV contract (in-crate + companion) | `telemetry_csv`, `vahtisiru-telemetry-csv` |
@@ -60,5 +63,5 @@ validation is a separate maintainer-dispatched workflow (see [CI and Quality](CI
 
 ---
 
-*Last updated: 2026-10-20*
-*Refreshed by: Wiki Keeper (Grok Bot) — main @ `b805ad1`*
+*Last updated: 2026-10-21*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `15a3bc6`*

@@ -58,12 +58,24 @@ another device; no mid-run re-resolve. Single-GPU (index 0) supervisor only.
 
 Missing > invalid > stale when channels disagree; equal rank prefers `gpu_temp_c`.
 
+Classification re-validates every safety sample that claims `Valid`: it must be finite, inside the channel's contract range (0–125 °C, 0–2000 W), labelled as that channel, and observed no later than the frame's `acquired_at`. Otherwise it is `telemetry_invalid`, even for a hand-built or deserialized frame ([#85](https://github.com/rmems/vahtisiru/pull/85), `15a3bc6`).
+
 ## Hysteresis
 
 - After brake: require configured consecutive **real Ok** readings before release (default 3).
 - Simulated telemetry: **hold brake** (never release on fake Ok).
 - Warn or critical **immediately after a successful release** re-applies.
 - Failed apply/release is retried on the safety cadence, not every tick.
+
+## Trip events and reason codes ([#85](https://github.com/rmems/vahtisiru/pull/85), `15a3bc6`)
+
+Every `FrameAssessment` and `SafetySnapshot` carries a closed `SafetyReason` code (19 values in `SafetyReason::ALL`): `healthy`, `simulated`, `thermal_critical`, `power_critical`, `thermal_warn`, `power_warn`, `temp_missing`, `power_missing`, `temp_invalid`, `power_invalid`, `temp_stale`, `power_stale`, `policy_stale`, `power_policy_unavailable`, `no_telemetry_yet`, `leftover_brake`, `brake_released`, `apply_failed`, `release_failed`. Free-text `last_reason` is for logs only and never a metric label.
+
+`SafetySnapshot::trip` is `Some(code)` only on the `evaluate` step that opens a fail-closed episode (critical, missing, invalid, or stale while no episode is open). The episode closes only when an evaluation finds the brake not wanted, not engaged, and no apply in flight. An apply counts as in flight only after the supervisor actually spawned its worker (`SafetyMachine::apply_dispatched`) and before `Applied`/`ApplyFailed` is recorded, so an `Apply` parked behind a busy NVML gate and then dropped does not hold the episode open. Holding the brake, warn re-applies, recovery, late actuator acks, `record_actuator`, and adopting a leftover brake never count as new trips. `SafetyMachine::trips_total()` counts them; the supervisor logs `SAFETY TRIP reason=<code> state=<state>` and increments `safety_trips_total{reason}`. This bookkeeping never changes `desired_brake`, the intent, or the state.
+
+## Learned components have no input
+
+`SafetyMachine::evaluate` takes only a `TelemetryFrame` and its immutable `SafetyPolicy`; no parameter, trait, or IPC message lets a learned / SNN / Brainstem component suppress, delay, or override a trip. Sensory publication goes through `publish::try_publish_isolated` (on both evaluation and publish-only ticks), which catches a publisher panic, records a `send_failed` drop, and returns `PublishError::SendFailed("sensory publisher panicked")`. It does not protect against a publisher that blocks.
 
 ## Emergency brake
 
@@ -93,5 +105,5 @@ Missing > invalid > stale when channels disagree; equal rank prefers `gpu_temp_c
 
 ---
 
-*Last updated: 2026-10-14*
-*Refreshed by: Wiki Keeper (Grok Bot) — main @ `479f57d`*
+*Last updated: 2026-10-21*
+*Refreshed by: Wiki Keeper (Grok Bot) — main @ `15a3bc6`*
