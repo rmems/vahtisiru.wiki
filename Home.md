@@ -1,6 +1,8 @@
 # vahtisiru
 
-![Banner](images/banner.jpg)
+![A watchful shield-like instrument beside a thermal waveform, with an isolated safety lane around a generic hardware module](assets/wiki-cover.png)
+
+*Wiki cover illustration by Codex (OpenAI).*
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/vahtisiru?branch=main)
 
