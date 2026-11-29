@@ -106,4 +106,9 @@ Every `FrameAssessment` and `SafetySnapshot` carries a closed `SafetyReason` cod
 ---
 
 *Last updated: 2026-10-21*
-*Refreshed by: Wiki Keeper (Grok Bot) — main @ `15a3bc6`*
+
+## Acquisition deadlines and release ordering
+
+GPU telemetry acquisition has a 900 ms step budget and the safety policy has a separate one-second evaluation deadline. One shared gate permits only one blocking NVML operation at a time. If a driver call remains stuck past the budget, the daemon records telemetry as unavailable and evaluates fail-closed without spawning more blocked workers. A newer safety decision can supersede an in-flight release. The telemetry contract documents failure reasons and their counters.
+
+[docs/safety.md](https://github.com/rmems/vahtisiru/blob/f90eb115ec96fc5dd5b4d4ca2351764da2f7fc88/docs/safety.md) | [docs/telemetry.md](https://github.com/rmems/vahtisiru/blob/f90eb115ec96fc5dd5b4d4ca2351764da2f7fc88/docs/telemetry.md) | [src/supervisor.rs](https://github.com/rmems/vahtisiru/blob/f90eb115ec96fc5dd5b4d4ca2351764da2f7fc88/src/supervisor.rs)

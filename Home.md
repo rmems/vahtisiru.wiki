@@ -80,4 +80,11 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 ---
 
 *Last updated: 2026-10-19*
-*Refreshed by: Wiki Keeper (Grok Bot) — main @ `4feb196`*
+
+## Latest documentation refresh
+
+- [Acquisition deadlines and release ordering](Safety#acquisition-deadlines-and-release-ordering)
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/vahtisiru?branch=main)
+- [Repository revision reviewed](https://github.com/rmems/vahtisiru/tree/f90eb115ec96fc5dd5b4d4ca2351764da2f7fc88)
+
+*Wiki updates by Codex (OpenAI).*
